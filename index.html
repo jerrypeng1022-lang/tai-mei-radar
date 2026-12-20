@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-Hant">
-<head><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
+<head><!--radar-version:1797761423--><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
@@ -838,5 +838,5 @@ function selectMarket(market){
 tabTw.addEventListener("click", function(){ selectMarket("tw"); });
 tabUs.addEventListener("click", function(){ selectMarket("us"); });
 </script>
-</body>
+<script>(function(){try{if(sessionStorage.getItem('radarFresh'))return;fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{var m=t.match(/radar-version:(\d+)/);var cur=document.documentElement.innerHTML.match(/radar-version:(\d+)/);if(m&&cur&&m[1]!==cur[1]){sessionStorage.setItem('radarFresh','1');location.replace(location.pathname+'?v='+m[1]);}}).catch(()=>{});}catch(e){}})();</script></body>
 </html>
