@@ -324,17 +324,17 @@
       </div>
       <div class="gauge" id="marginGauge" role="img">
         <div class="gauge-track">
-          <div class="gauge-seg seg-4" style="width:30%"></div>
-          <div class="gauge-seg seg-3" style="width:30%"></div>
+          <div class="gauge-seg seg-4" style="width:20%"></div>
+          <div class="gauge-seg seg-3" style="width:40%"></div>
           <div class="gauge-seg seg-1" style="width:40%"></div>
           <div class="gauge-dot" id="marginDot"></div>
         </div>
         <div class="gauge-lbls" id="marginLbls">
-          <span style="width:30%">追繳警戒</span>
-          <span style="width:30%">緩衝偏薄</span>
+          <span style="width:20%">追繳警戒</span>
+          <span style="width:40%">緩衝偏薄</span>
           <span style="width:40%">緩衝較厚</span>
         </div>
-        <div class="gauge-scale"><span style="left:0">100%</span><span style="left:30%">130% 追繳線</span><span style="left:60%">160%</span><span style="left:100%">200%</span></div>
+        <div class="gauge-scale"><span style="left:0">100%</span><span style="left:20%">120% 追繳線</span><span style="left:60%">160%</span><span style="left:100%">200%</span></div>
       </div>
       <div class="stat-row">
         <div class="stat">
@@ -733,7 +733,7 @@ document.getElementById("usStocks").innerHTML = US.stocks.map(function(s){
     arrow(diff) + " " + signed(diff, 2) + " 個百分點（較前日）";
   var pct = Math.min(98, Math.max(2, (m.rate - 100) / 100 * 100));
   document.getElementById("marginDot").style.left = pct + "%";
-  var zone = m.rate < 130 ? 0 : m.rate < 160 ? 1 : 2;
+  var zone = m.rate < 120 ? 0 : m.rate < 160 ? 1 : 2;
   document.querySelectorAll("#marginGauge .gauge-seg").forEach(function(el, i){
     if (i === zone) el.classList.add("on");
   });
@@ -741,15 +741,16 @@ document.getElementById("usStocks").innerHTML = US.stocks.map(function(s){
     if (i === zone) el.classList.add("on");
   });
   document.getElementById("marginGauge").setAttribute("aria-label",
-    "上市融資維持率估算 " + fmt(m.rate, 2) + "%，130% 為追繳線");
+    "上市融資維持率估算 " + fmt(m.rate, 2) + "%，120% 為追繳線（2026/11/24 起新制）");
   document.getElementById("marginBalance").textContent = fmt(m.balance, 2) + " 億";
   document.getElementById("marginBalanceChange").textContent =
     "較前日 " + signed(m.balanceChange, 2) + " 億";
   document.getElementById("marginPrev").textContent = fmt(m.prevRate, 2) + "%";
   document.getElementById("marginDesc").innerHTML =
-    "維持率＝<b>融資買進股票的市值 ÷ 向券商借的錢</b>。數字越低，代表融資戶整體帳面虧損越大；" +
-    "跌破 <b>130%</b> 券商會要求補錢（追繳），沒補足可能被強制賣出（斷頭）。" +
-    fmt(m.rate, 2) + "% 還在追繳線之上" +
+    "維持率＝<b>融資買進股票的市值 ÷ 向券商借的錢</b>，以<b>整戶</b>計算，不是單一個股。數字越低，代表融資戶整體帳面虧損越大。" +
+    "追繳線已由 130% 降為 <b>120%</b>（2026/11/24 起新制）：整戶擔保維持率跌破 120%，券商會發出追繳通知，須在 <b>2 個營業日內補繳</b>；" +
+    "沒補足、且維持率仍低於 120%，券商自 <b>T+3 起強制處分（斷頭）</b>。" +
+    fmt(m.rate, 2) + "% 距追繳線還有 " + fmt(m.rate - 120, 2) + " 個百分點" +
     (diff < 0 ? "，但比前一天低，緩衝變薄了一點。" : "。");
   document.getElementById("marginSrc").textContent =
     "資料來源：臺灣證券交易所融資融券餘額，上市維持率為估算值，" +
