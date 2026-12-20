@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>台美股雷達站</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0A1A33;
+    --bg2:#0D2142;
+    --card:#10264A;
+    --card2:#0C1E3C;
+    --line:rgba(232,200,122,.18);
+    --line-soft:rgba(255,255,255,.08);
+    --gold:#E8C87A;
+    --gold-dim:#B99B57;
+    --ink:#F2F5FB;
+    --muted:#9FB0CC;
+    --faint:#6E81A3;
+    --up:#FF6B6B;
+    --up-bg:rgba(255,107,107,.13);
+    --down:#3ED598;
+    --down-bg:rgba(62,213,152,.12);
+    --radius:20px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Noto Sans TC",-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+    font-feature-settings:"tnum" 1;
+    background-image:
+      radial-gradient(1100px 520px at 85% -120px, rgba(232,200,122,.10), transparent 60%),
+      radial-gradient(900px 600px at -10% 30%, rgba(58,110,200,.14), transparent 60%),
+      linear-gradient(180deg,#0B1D3A 0%, var(--bg) 340px);
+    background-repeat:no-repeat;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  .wrap{max-width:1060px;margin:0 auto;padding:28px 18px 56px}
+  @media(min-width:760px){.wrap{padding:44px 28px 72px}}
+
+  /* ---------- header ---------- */
+  header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:26px}
+  h1{font-family:"Noto Serif TC",serif;font-weight:900;font-size:clamp(30px,6vw,44px);margin:0 0 4px;letter-spacing:.02em}
+  .sub{color:var(--muted);font-size:14px;margin:0}
+  .date-badge{
+    border:1px solid var(--line);background:rgba(232,200,122,.07);
+    border-radius:14px;padding:10px 16px;text-align:right;
+  }
+  .date-badge .lbl{font-size:11px;letter-spacing:.18em;color:var(--gold-dim);font-weight:700}
+  .date-badge .val{font-size:19px;font-weight:900;color:var(--gold);line-height:1.25}
+  .date-badge .note{font-size:12px;color:var(--muted)}
+
+  /* ---------- layout ---------- */
+  .grid{display:grid;gap:16px}
+  @media(min-width:860px){
+    .grid{grid-template-columns:1.25fr 1fr}
+    .span2{grid-column:1/-1}
+  }
+  section.card{
+    background:linear-gradient(165deg,var(--card),var(--card2));
+    border:1px solid var(--line-soft);border-radius:var(--radius);
+    padding:22px 20px;
+  }
+  @media(min-width:760px){section.card{padding:26px 28px}}
+  .card-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:18px}
+  .card-head h2{font-size:16px;font-weight:900;letter-spacing:.12em;margin:0}
+  .card-head h2::before{content:"▍";color:var(--gold);margin-right:2px}
+  .card-head .hint{font-size:12px;color:var(--faint)}
+
+  .up{color:var(--up)} .down{color:var(--down)}
+  .pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px}
+  .pill.up{background:var(--up-bg)} .pill.down{background:var(--down-bg)}
+
+  /* ---------- 大盤 ---------- */
+  .index-name{color:var(--muted);font-size:14px;font-weight:700;letter-spacing:.1em}
+  .index-big{font-size:clamp(46px,11vw,68px);font-weight:900;line-height:1.08;letter-spacing:-.01em;margin:2px 0 8px}
+  .index-change{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .range{margin:24px 0 6px}
+  .range-track{position:relative;height:8px;border-radius:99px;background:linear-gradient(90deg,var(--down),rgba(255,255,255,.16) 50%,var(--up))}
+  .range-dot{position:absolute;top:50%;width:18px;height:18px;border-radius:50%;background:#fff;border:4px solid var(--gold);transform:translate(-50%,-50%);box-shadow:0 2px 10px rgba(0,0,0,.5)}
+  .range-lbls{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-top:9px}
+  .range-lbls b{color:var(--ink);font-weight:700}
+  .stat-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+  .stat{border-top:1px solid var(--line-soft);padding-top:14px}
+  .stat .k{font-size:12.5px;color:var(--muted);letter-spacing:.08em;font-weight:700}
+  .stat .v{font-size:clamp(21px,5.4vw,27px);font-weight:900;margin-top:3px}
+  .stat .d{font-size:13.5px;font-weight:700;margin-top:2px}
+
+  /* ---------- 走勢 ---------- */
+  .spark{width:100%;height:auto;display:block}
+  .spark .grid-line{stroke:rgba(255,255,255,.07);stroke-width:1}
+  .spark .area{fill:rgba(232,200,122,.10)}
+  .spark .line{fill:none;stroke:var(--gold);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+  .spark .pt{fill:var(--bg);stroke:var(--gold);stroke-width:2.4}
+  .spark .pt-last{fill:var(--gold);stroke:#fff;stroke-width:2}
+  .spark text{fill:var(--muted);font-size:12px;font-family:inherit}
+  .spark .val{fill:var(--ink);font-weight:700;font-size:12.5px}
+
+  /* ---------- 法人 ---------- */
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+  .chip{
+    appearance:none;border:1px solid var(--line-soft);background:rgba(255,255,255,.03);
+    color:var(--muted);font:inherit;font-size:13.5px;font-weight:700;
+    border-radius:999px;padding:8px 15px;min-height:38px;cursor:pointer;
+    transition:background .18s,color .18s,border-color .18s;
+  }
+  .chip:hover{color:var(--ink)}
+  .chip[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#231A05}
+  .chip:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+  .inst{display:grid;gap:16px}
+  .inst-row{display:grid;grid-template-columns:64px 1fr 108px;align-items:center;gap:12px}
+  @media(max-width:420px){.inst-row{grid-template-columns:56px 1fr 96px;gap:9px}}
+  .inst-row .who{font-weight:900;font-size:15.5px;letter-spacing:.06em}
+  .inst-row .amt{text-align:right;font-weight:900;font-size:16.5px;white-space:nowrap}
+  .inst-row .amt small{display:block;font-size:11px;color:var(--faint);font-weight:500;letter-spacing:.1em}
+  .bar-track{position:relative;height:16px;border-radius:6px;background:rgba(255,255,255,.05)}
+  .bar-track::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:rgba(255,255,255,.22)}
+  .bar{position:absolute;top:0;height:100%;border-radius:6px;transition:left .55s cubic-bezier(.22,.8,.3,1),width .55s cubic-bezier(.22,.8,.3,1)}
+  .bar.pos{background:linear-gradient(90deg,rgba(255,107,107,.55),var(--up))}
+  .bar.neg{background:linear-gradient(270deg,rgba(62,213,152,.5),var(--down))}
+  .inst-total{
+    margin-top:4px;border:1px solid var(--line);border-radius:14px;
+    background:rgba(232,200,122,.06);padding:14px 16px;
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+  }
+  .inst-total .who{font-weight:900;letter-spacing:.1em;color:var(--gold)}
+  .inst-total .amt{font-size:clamp(22px,6vw,28px);font-weight:900}
+  .inst-total .amt small{font-size:13px;color:var(--muted);font-weight:700;margin-left:4px}
+  .inst-note{font-size:12.5px;color:var(--faint);margin:14px 2px 0;line-height:1.6}
+
+  /* ---------- 權值股 ---------- */
+  .stocks{display:grid;gap:0}
+  .stock{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 2px;border-bottom:1px solid var(--line-soft)}
+  .stock:last-child{border-bottom:none;padding-bottom:4px}
+  .stock:first-child{padding-top:2px}
+  .stock .name{font-size:18px;font-weight:900}
+  .stock .code{font-size:12.5px;color:var(--faint);font-weight:700;letter-spacing:.08em;margin-top:2px}
+  .stock .right{text-align:right}
+  .stock .price{font-size:clamp(24px,6.4vw,30px);font-weight:900;line-height:1.1}
+  .stock .chg{font-size:14.5px;font-weight:700;margin-top:3px}
+
+  /* ---------- 近日對照 ---------- */
+  .table-wrap{overflow-x:auto;margin:0 -4px;padding:0 4px}
+  table{width:100%;border-collapse:collapse;font-size:14.5px;min-width:520px}
+  th{color:var(--faint);font-size:12px;letter-spacing:.1em;text-align:right;padding:0 10px 10px;font-weight:700;white-space:nowrap}
+  th:first-child,td:first-child{text-align:left;padding-left:2px}
+  td{text-align:right;padding:11px 10px;border-top:1px solid var(--line-soft);font-weight:500;white-space:nowrap}
+  td.date{font-weight:900;color:var(--gold)}
+  tr.latest td{background:rgba(232,200,122,.05)}
+  @media(max-width:640px){
+    table{min-width:0;font-size:13.5px}
+    th,td{padding-left:6px;padding-right:6px}
+    .hide-s{display:none}
+  }
+
+  /* ---------- 台美股切換 ---------- */
+  .tabs{
+    display:flex;gap:4px;margin-bottom:18px;padding:4px;
+    border:1px solid var(--line);border-radius:999px;
+    background:rgba(255,255,255,.03);max-width:420px;
+  }
+  .tab{
+    appearance:none;flex:1;border:none;background:transparent;cursor:pointer;
+    font:inherit;font-size:16px;font-weight:900;letter-spacing:.14em;
+    color:var(--muted);border-radius:999px;padding:11px 0;min-height:46px;
+    transition:background .18s,color .18s;
+  }
+  .tab:hover{color:var(--ink)}
+  .tab[aria-selected="true"]{background:var(--gold);color:#231A05}
+  .tab:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  [hidden]{display:none !important}
+
+  /* ---------- 美股指數 ---------- */
+  .us-index{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 2px;border-bottom:1px solid var(--line-soft)}
+  .us-index:last-child{border-bottom:none;padding-bottom:4px}
+  .us-index:first-child{padding-top:2px}
+  .us-index .name{font-size:18px;font-weight:900}
+  .us-index .code{font-size:12.5px;color:var(--faint);font-weight:700;letter-spacing:.08em;margin-top:2px}
+  .us-index .right{text-align:right}
+  .us-index .price{font-size:clamp(24px,6.4vw,30px);font-weight:900;line-height:1.1}
+  .us-index .chg{font-size:14.5px;font-weight:700;margin-top:3px}
+  .us-note{font-size:12.5px;color:var(--faint);margin:16px 2px 0;line-height:1.6}
+
+  /* ---------- 市場情緒與風險 ---------- */
+  .risk-grid{display:grid;gap:30px}
+  @media(min-width:860px){.risk-grid{grid-template-columns:1fr 1fr;gap:44px}}
+  .risk-name{font-size:17px;font-weight:900}
+  .risk-name .code{font-size:12px;color:var(--faint);font-weight:700;letter-spacing:.08em;margin-left:8px}
+  .risk-score{display:flex;align-items:baseline;flex-wrap:wrap;gap:10px;margin-top:6px}
+  .risk-big{font-size:clamp(42px,10vw,56px);font-weight:900;line-height:1.05}
+  .risk-big small{font-size:16px;color:var(--faint);font-weight:700}
+  .risk-label{
+    border:1px solid var(--line);background:rgba(232,200,122,.08);color:var(--gold);
+    border-radius:999px;padding:4px 14px;font-weight:900;font-size:15px;letter-spacing:.1em;
+  }
+  .gauge{margin-top:20px}
+  .gauge-track{position:relative;display:flex;height:14px;border-radius:99px}
+  .gauge-seg{height:100%;opacity:.42;transition:opacity .3s}
+  .gauge-seg:first-child{border-radius:99px 0 0 99px}
+  .gauge-seg:last-child{border-radius:0 99px 99px 0}
+  .gauge-seg.on{opacity:1}
+  .seg-1{background:#4A7FD4}.seg-2{background:#7FA8C9}
+  .seg-3{background:#D9A441}.seg-4{background:#E06A4F}
+  .gauge-dot{
+    position:absolute;top:50%;width:20px;height:20px;border-radius:50%;
+    background:#fff;border:4px solid var(--gold);transform:translate(-50%,-50%);
+    box-shadow:0 2px 10px rgba(0,0,0,.55);z-index:1;
+  }
+  .gauge-lbls{display:flex;margin-top:9px}
+  .gauge-lbls span{
+    text-align:center;font-size:12px;color:var(--faint);font-weight:700;
+    letter-spacing:.04em;white-space:nowrap;overflow:hidden;
+  }
+  .gauge-lbls span.on{color:var(--gold)}
+  .gauge-scale{position:relative;height:16px;font-size:11.5px;color:var(--faint);margin-top:3px}
+  .gauge-scale span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+  .gauge-scale span:first-child{transform:none}
+  .gauge-scale span:last-child{transform:translateX(-100%)}
+  .risk-desc{font-size:14px;color:var(--muted);line-height:1.75;margin:14px 0 0}
+  .risk-desc b{color:var(--ink)}
+  .pill.flat{background:rgba(232,200,122,.12);color:var(--gold)}
+
+  /* ---------- 法人連續天數 ---------- */
+  .streaks{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}
+  @media(min-width:640px){.streaks{grid-template-columns:repeat(4,1fr)}}
+  .streak{border:1px solid var(--line-soft);border-radius:14px;padding:12px 14px;background:rgba(255,255,255,.02)}
+  .streak .who{font-size:12.5px;color:var(--muted);font-weight:700;letter-spacing:.1em}
+  .streak .days{font-size:19px;font-weight:900;margin-top:3px}
+
+  /* ---------- 融資 / ETF ---------- */
+  .margin-big{font-size:clamp(42px,10vw,56px);font-weight:900;line-height:1.05}
+  .etf-sub{font-size:12.5px;color:var(--faint);font-weight:500;margin-top:3px}
+  .src-note{font-size:12px;color:var(--faint);margin:14px 2px 0;line-height:1.6}
+
+  footer{margin-top:30px;color:var(--faint);font-size:12.5px;line-height:1.75;text-align:center}
+  @media(prefers-reduced-motion:reduce){.bar{transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <h1>台美股雷達站</h1>
+      <p class="sub">台股大盤、三大法人，美股四大指數與市場情緒，切換一次看完盤後重點。</p>
+    </div>
+    <div class="date-badge">
+      <div class="lbl">資料日期</div>
+      <div class="val" id="dataDate">—</div>
+      <div class="note" id="dataNote">每個交易日盤後更新</div>
+    </div>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="台股與美股切換">
+    <button type="button" class="tab" id="tab-tw" role="tab" aria-selected="true" aria-controls="panel-tw">台股</button>
+    <button type="button" class="tab" id="tab-us" role="tab" aria-selected="false" aria-controls="panel-us">美股</button>
+  </div>
+
+  <div class="grid" id="panel-tw" role="tabpanel" aria-labelledby="tab-tw">
+
+    <!-- 大盤 -->
+    <section class="card" aria-label="大盤">
+      <div class="card-head"><h2>大盤</h2><span class="hint">上市加權指數</span></div>
+      <div class="index-name">加權指數</div>
+      <div class="index-big" id="taiexClose">—</div>
+      <div class="index-change" id="taiexChange"></div>
+
+      <div class="range" aria-label="當日高低區間">
+        <div class="range-track"><div class="range-dot" id="rangeDot"></div></div>
+        <div class="range-lbls">
+          <span>低 <b id="dayLow">—</b></span>
+          <span>開 <b id="dayOpen">—</b></span>
+          <span>高 <b id="dayHigh">—</b></span>
+        </div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat">
+          <div class="k">成交金額</div>
+          <div class="v" id="turnover">—</div>
+          <div class="d" style="color:var(--muted)" id="turnoverNote"></div>
+        </div>
+        <div class="stat">
+          <div class="k">櫃買指數</div>
+          <div class="v" id="otcClose">—</div>
+          <div class="d" id="otcChange"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 權值股 -->
+    <section class="card" aria-label="權值股">
+      <div class="card-head"><h2>權值股</h2><span class="hint">收盤價（元）</span></div>
+      <div class="stocks" id="stocks"></div>
+    </section>
+
+    <!-- 三大法人 -->
+    <section class="card span2" aria-label="三大法人買賣超">
+      <div class="card-head"><h2>三大法人買賣超</h2><span class="hint">單位：億元</span></div>
+      <div class="chips" id="dateChips" role="group" aria-label="選擇日期"></div>
+      <div class="inst" id="instBars"></div>
+      <div class="inst-total">
+        <span class="who">合計</span>
+        <span class="amt" id="instTotal">—</span>
+      </div>
+      <div class="streaks" id="instStreaks" aria-label="法人連續買賣超天數"></div>
+      <p class="inst-note" id="instNote"></p>
+    </section>
+
+    <!-- 融資維持率 -->
+    <section class="card" aria-label="融資維持率">
+      <div class="card-head"><h2>融資維持率</h2><span class="hint" id="marginHint">上市估算</span></div>
+      <div class="index-name">上市融資維持率（估算）</div>
+      <div class="risk-score">
+        <span class="margin-big" id="marginRate">—</span>
+        <span class="pill flat" id="marginChange"></span>
+      </div>
+      <div class="gauge" id="marginGauge" role="img">
+        <div class="gauge-track">
+          <div class="gauge-seg seg-4" style="width:30%"></div>
+          <div class="gauge-seg seg-3" style="width:30%"></div>
+          <div class="gauge-seg seg-1" style="width:40%"></div>
+          <div class="gauge-dot" id="marginDot"></div>
+        </div>
+        <div class="gauge-lbls" id="marginLbls">
+          <span style="width:30%">追繳警戒</span>
+          <span style="width:30%">緩衝偏薄</span>
+          <span style="width:40%">緩衝較厚</span>
+        </div>
+        <div class="gauge-scale"><span style="left:0">100%</span><span style="left:30%">130% 追繳線</span><span style="left:60%">160%</span><span style="left:100%">200%</span></div>
+      </div>
+      <div class="stat-row">
+        <div class="stat">
+          <div class="k">上市融資餘額</div>
+          <div class="v" id="marginBalance">—</div>
+          <div class="d" style="color:var(--muted)" id="marginBalanceChange"></div>
+        </div>
+        <div class="stat">
+          <div class="k">前一交易日維持率</div>
+          <div class="v" id="marginPrev">—</div>
+          <div class="d" style="color:var(--muted)">上市估算</div>
+        </div>
+      </div>
+      <p class="risk-desc" id="marginDesc"></p>
+      <p class="src-note" id="marginSrc"></p>
+    </section>
+
+    <!-- ETF 折溢價 -->
+    <section class="card" aria-label="ETF 折溢價">
+      <div class="card-head"><h2>ETF 折溢價</h2><span class="hint" id="etfHint">收盤</span></div>
+      <div class="stocks" id="etfList"></div>
+      <p class="risk-desc">折溢價就是<b>市價和淨值的差距</b>：正數是溢價，代表買得比淨值貴；負數是折價，代表比淨值便宜。三檔都在 ±0.25% 以內，差距很小，市價大致貼著淨值。</p>
+      <p class="src-note" id="etfSrc"></p>
+    </section>
+
+    <!-- 近日走勢與對照 -->
+    <section class="card span2" aria-label="近日走勢">
+      <div class="card-head"><h2>近日走勢</h2><span class="hint">加權指數收盤</span></div>
+      <svg class="spark" id="spark" viewBox="0 0 920 300" role="img" aria-label="近六個交易日加權指數收盤走勢圖"></svg>
+      <div class="table-wrap" style="margin-top:18px">
+        <table>
+          <thead>
+            <tr>
+              <th>日期</th><th>加權指數</th><th>漲跌</th><th class="hide-s">成交金額</th><th>法人合計</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="grid" id="panel-us" role="tabpanel" aria-labelledby="tab-us" hidden>
+
+    <!-- 四大指數 -->
+    <section class="card" aria-label="美股四大指數">
+      <div class="card-head"><h2>四大指數</h2><span class="hint" id="usDateHint">美東收盤</span></div>
+      <div id="usIndices"></div>
+      <p class="us-note">紅色為上漲、綠色為下跌，與台股頁相同配色。</p>
+    </section>
+
+    <!-- 個股與類股 -->
+    <section class="card" aria-label="美股個股">
+      <div class="card-head"><h2>個股與類股</h2><span class="hint">收盤價（美元）</span></div>
+      <div class="stocks" id="usStocks"></div>
+    </section>
+
+    <!-- 市場情緒與風險 -->
+    <section class="card span2" aria-label="市場情緒與風險">
+      <div class="card-head"><h2>市場情緒與風險</h2><span class="hint" id="riskDateHint">美東收盤</span></div>
+      <div class="risk-grid">
+
+        <div class="risk-item">
+          <div class="risk-name">CNN 恐懼貪婪指數<span class="code">FEAR &amp; GREED</span></div>
+          <div class="risk-score">
+            <span class="risk-big"><span id="cnnScore">—</span><small> / 100</small></span>
+            <span class="risk-label" id="cnnLabel">—</span>
+          </div>
+          <div class="gauge" id="cnnGauge" role="img">
+            <div class="gauge-track">
+              <div class="gauge-seg seg-1" style="width:25%"></div>
+              <div class="gauge-seg seg-2" style="width:25%"></div>
+              <div class="gauge-seg seg-3" style="width:25%"></div>
+              <div class="gauge-seg seg-4" style="width:25%"></div>
+              <div class="gauge-dot" id="cnnDot"></div>
+            </div>
+            <div class="gauge-lbls" id="cnnLbls">
+              <span style="width:25%">極度恐懼</span>
+              <span style="width:25%">恐懼</span>
+              <span style="width:25%">貪婪</span>
+              <span style="width:25%">極度貪婪</span>
+            </div>
+            <div class="gauge-scale"><span style="left:0">0</span><span style="left:25%">25</span><span style="left:50%">50 中立</span><span style="left:75%">75</span><span style="left:100%">100</span></div>
+          </div>
+          <p class="risk-desc" id="cnnDesc"></p>
+        </div>
+
+        <div class="risk-item">
+          <div class="risk-name">VIX 波動率指數<span class="code">CBOE VIX</span></div>
+          <div class="risk-score">
+            <span class="risk-big" id="vixValue">—</span>
+            <span class="pill" id="vixChange"></span>
+          </div>
+          <div class="gauge" id="vixGauge" role="img">
+            <div class="gauge-track">
+              <div class="gauge-seg seg-1" style="width:37.5%"></div>
+              <div class="gauge-seg seg-2" style="width:12.5%"></div>
+              <div class="gauge-seg seg-3" style="width:25%"></div>
+              <div class="gauge-seg seg-4" style="width:25%"></div>
+              <div class="gauge-dot" id="vixDot"></div>
+            </div>
+            <div class="gauge-lbls" id="vixLbls">
+              <span style="width:37.5%">平靜</span>
+              <span style="width:12.5%">正常</span>
+              <span style="width:25%">緊張</span>
+              <span style="width:25%">恐慌</span>
+            </div>
+            <div class="gauge-scale"><span style="left:0">0</span><span style="left:37.5%">15</span><span style="left:50%">20</span><span style="left:75%">30</span><span style="left:100%">40+</span></div>
+          </div>
+          <p class="risk-desc" id="vixDesc"></p>
+        </div>
+
+      </div>
+    </section>
+
+  </div>
+
+  <footer>
+    <div id="disclaimer">※ 以上為盤後資料整理，非投資建議。</div>
+  </footer>
+</div>
+
+<script>
+/* ============================================================
+   每日更新區：盤後把最新一天加進 DAYS 最前面（或改第一筆），
+   頁面所有數字、圖表、表格會自動跟著換。
+   金額單位：億元；法人正數＝買超、負數＝賣超。
+   ============================================================ */
+var DAYS = [
+  { date:"2026/12/18", weekday:"五", close:38437.38, change:170.15,  changePct:0.44,
+    open:39030.44, high:39409.04, low:38131.29, turnover:10211.88,
+    otc:300.16, otcPct:-1.14,
+    foreign:207.71, trust:-20.51, dealer:17.81,
+    stocks:[
+      { name:"台積電", code:"2330", price:2125,  pct:1.67 },
+      { name:"鴻海",   code:"2317", price:222.5, pct:3.01 }
+    ]},
+  { date:"2026/12/17", weekday:"四", close:38267.23, change:1400.71, changePct:3.80,
+    turnover:7366.66, foreign:-96.22, trust:168.78, dealer:56.94 },
+  { date:"2026/12/16", weekday:"三", close:36866.52, change:764.46,  changePct:2.12,
+    turnover:8646.17, foreign:0.56, trust:9.24, dealer:33.75 },
+  { date:"2026/12/15", weekday:"二", close:36102.06, change:-926.11, changePct:-2.50,
+    turnover:6019.83, foreign:-89.77, trust:-213.99, dealer:5.34 },
+  { date:"2026/12/14", weekday:"一", close:37028.17, change:213.78,  changePct:0.58,
+    turnover:6153.70, foreign:249.07, trust:-30.66, dealer:1.55 },
+  { date:"2026/12/11", weekday:"五", close:36814.39, change:-2065.73, changePct:-5.31,
+    foreign:-501.88, trust:-97.52, dealer:-108.50 }
+];
+
+/* 美股每日更新區：改成最新一個美東交易日收盤即可。
+   change（點數）或 price（美元）沒有就不要填，頁面只顯示漲跌幅。 */
+var US = {
+  date:"2026/12/18", weekday:"五",
+  indices:[
+    { name:"道瓊工業",   code:"DJI",  close:49574.63, change:600.84, pct:1.23 },
+    { name:"S&P 500",    code:"SPX",  close:7301.33,  pct:1.46 },
+    { name:"那斯達克",   code:"IXIC", close:24888.18, change:468.00, pct:1.92 },
+    { name:"費城半導體", code:"SOX",  close:10194.41, pct:0.14 }
+  ],
+  stocks:[
+    { name:"輝達",       code:"NVDA", price:141.22, pct:2.50 },
+    { name:"台積電 ADR", code:"TSM",  pct:-0.56 },
+    { name:"美光",       code:"MU",   price:806.37, pct:-6.22 }
+  ],
+  /* 市場情緒與風險：CNN 恐懼貪婪指數（0–100）與 VIX 收盤，跟美股同一天更新 */
+  risk:{
+    cnn:{ score:40, label:"恐懼" },
+    vix:{ value:17.39, change:-2.99, pct:-14.67 }
+  }
+};
+
+/* 台股融資與 ETF 折溢價：跟台股盤後同一天更新。
+   維持率為上市估算；ETF 折溢價正數＝溢價、負數＝折價。 */
+var TW_EXTRA = {
+  date:"2026/12/18", weekday:"五",
+  margin:{ rate:158.77, prevRate:160.62, balance:4219.64, balanceChange:-25.62 },
+  etfs:[
+    { name:"元大台灣50",     code:"0050",   price:90.00,  nav:90.19,  premium:-0.21 },
+    { name:"國泰永續高股息", code:"00878",  price:27.66,  nav:27.63,  premium:0.11 },
+    { name:"富邦台50",       code:"006208", price:202.55, nav:202.92, premium:-0.18 }
+  ]
+};
+/* ============================================================ */
+
+function fmt(n, dec){
+  return n.toLocaleString("zh-TW",{minimumFractionDigits:dec||0, maximumFractionDigits:dec||0});
+}
+function signed(n, dec){
+  return (n>0?"+":n<0?"−":"") + fmt(Math.abs(n), dec||0);
+}
+function dirClass(n){ return n>0 ? "up" : n<0 ? "down" : ""; }
+function arrow(n){ return n>0 ? "▲" : n<0 ? "▼" : "—"; }
+function shortDate(d){ return d.date.slice(5); }           /* 12/18 */
+function instTotal(d){ return d.foreign + d.trust + d.dealer; }
+
+var today = DAYS[0];
+
+/* ---- header / disclaimer（跟著台美股切換） ---- */
+function setMarketMeta(market){
+  if (market === "us"){
+    document.getElementById("dataDate").textContent =
+      "美東 " + US.date + "（" + US.weekday + "）";
+    document.getElementById("dataNote").textContent = "美股收盤後更新";
+    document.getElementById("disclaimer").textContent =
+      "※ 以上為美東 " + US.date + " 收盤資料整理，非投資建議。";
+  } else {
+    document.getElementById("dataDate").textContent =
+      today.date + "（" + today.weekday + "）";
+    document.getElementById("dataNote").textContent = "每個交易日盤後更新";
+    document.getElementById("disclaimer").textContent =
+      "※ 以上為 " + today.date + " 盤後資料整理，非投資建議。";
+  }
+}
+setMarketMeta("tw");
+
+/* ---- 大盤 ---- */
+document.getElementById("taiexClose").textContent = fmt(today.close, 2);
+document.getElementById("taiexChange").innerHTML =
+  '<span class="pill ' + dirClass(today.change) + '">' + arrow(today.change) + " " +
+  signed(today.change, 2) + " 點</span>" +
+  '<span class="pill ' + dirClass(today.changePct) + '">' + signed(today.changePct, 2) + "%</span>";
+document.getElementById("dayLow").textContent  = fmt(today.low, 2);
+document.getElementById("dayOpen").textContent = fmt(today.open, 2);
+document.getElementById("dayHigh").textContent = fmt(today.high, 2);
+var pos = (today.close - today.low) / (today.high - today.low) * 100;
+document.getElementById("rangeDot").style.left = Math.min(98, Math.max(2, pos)) + "%";
+
+document.getElementById("turnover").textContent = fmt(today.turnover, 2) + " 億";
+document.getElementById("turnoverNote").textContent =
+  today.turnover >= 10000 ? "約 " + fmt(today.turnover/10000, 2) + " 兆元" : "";
+document.getElementById("otcClose").textContent = fmt(today.otc, 2);
+var otcEl = document.getElementById("otcChange");
+otcEl.textContent = arrow(today.otcPct) + " " + signed(today.otcPct, 2) + "%";
+otcEl.className = "d " + dirClass(today.otcPct);
+
+/* ---- 權值股 ---- */
+document.getElementById("stocks").innerHTML = today.stocks.map(function(s){
+  return '<div class="stock">' +
+    '<div><div class="name">' + s.name + '</div><div class="code">' + s.code + '</div></div>' +
+    '<div class="right"><div class="price">' + fmt(s.price, s.price % 1 ? 1 : 0) + '</div>' +
+    '<div class="chg ' + dirClass(s.pct) + '">' + arrow(s.pct) + " " + signed(s.pct, 2) + '%</div></div></div>';
+}).join("");
+
+/* ---- 三大法人（可切換日期） ---- */
+var WHO = [
+  { key:"foreign", label:"外資" },
+  { key:"trust",   label:"投信" },
+  { key:"dealer",  label:"自營商" }
+];
+var maxAbs = 0;
+DAYS.forEach(function(d){ WHO.forEach(function(w){
+  maxAbs = Math.max(maxAbs, Math.abs(d[w.key]));
+});});
+
+var barsEl = document.getElementById("instBars");
+barsEl.innerHTML = WHO.map(function(w){
+  return '<div class="inst-row">' +
+    '<div class="who">' + w.label + '</div>' +
+    '<div class="bar-track"><div class="bar" id="bar-' + w.key + '"></div></div>' +
+    '<div class="amt" id="amt-' + w.key + '"></div></div>';
+}).join("");
+
+function renderInst(day){
+  WHO.forEach(function(w){
+    var v = day[w.key], bar = document.getElementById("bar-" + w.key);
+    var wPct = Math.abs(v) / maxAbs * 50;
+    bar.className = "bar " + (v >= 0 ? "pos" : "neg");
+    bar.style.width = Math.max(wPct, 0.8) + "%";
+    bar.style.left = v >= 0 ? "50%" : (50 - Math.max(wPct, 0.8)) + "%";
+    var amt = document.getElementById("amt-" + w.key);
+    amt.className = "amt " + dirClass(v);
+    amt.innerHTML = signed(v, 2) + "<small>" + (v > 0 ? "買超" : v < 0 ? "賣超" : "持平") + "</small>";
+  });
+  var total = instTotal(day);
+  var totalEl = document.getElementById("instTotal");
+  totalEl.className = "amt " + dirClass(total);
+  totalEl.innerHTML = signed(total, 2) + "<small>億元 " + (total > 0 ? "買超" : total < 0 ? "賣超" : "") + "</small>";
+  document.getElementById("instNote").textContent =
+    day.date + "（" + day.weekday + "）：外資" + (day.foreign >= 0 ? "買超" : "賣超") +
+    " " + fmt(Math.abs(day.foreign), 2) + " 億、投信" + (day.trust >= 0 ? "買超" : "賣超") +
+    " " + fmt(Math.abs(day.trust), 2) + " 億、自營商" + (day.dealer >= 0 ? "買超" : "賣超") +
+    " " + fmt(Math.abs(day.dealer), 2) + " 億。紅色為買超、綠色為賣超，長條長度以近 " +
+    DAYS.length + " 個交易日最大單日金額為基準；連續天數同樣以這 " +
+    DAYS.length + " 個交易日的資料計算。";
+}
+
+var chipsEl = document.getElementById("dateChips");
+chipsEl.innerHTML = DAYS.map(function(d, i){
+  return '<button type="button" class="chip" data-i="' + i + '" aria-pressed="' +
+    (i === 0) + '">' + shortDate(d) + "（" + d.weekday + "）</button>";
+}).join("");
+chipsEl.addEventListener("click", function(e){
+  var btn = e.target.closest(".chip");
+  if (!btn) return;
+  chipsEl.querySelectorAll(".chip").forEach(function(c){
+    c.setAttribute("aria-pressed", c === btn ? "true" : "false");
+  });
+  renderInst(DAYS[Number(btn.dataset.i)]);
+});
+renderInst(today);
+
+/* ---- 近日走勢圖 ---- */
+(function(){
+  var days = DAYS.slice().reverse();
+  var W = 920, H = 300, padL = 48, padR = 48, padT = 42, padB = 40;
+  var vals = days.map(function(d){ return d.close; });
+  var min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
+  var span = (max - min) || 1;
+  min -= span * 0.12; max += span * 0.12;
+  function x(i){ return padL + (W - padL - padR) * i / (days.length - 1); }
+  function y(v){ return padT + (H - padT - padB) * (1 - (v - min) / (max - min)); }
+  var pts = days.map(function(d, i){ return x(i).toFixed(1) + "," + y(d.close).toFixed(1); });
+  var svg = "";
+  [0.25, 0.55, 0.85].forEach(function(f){
+    var gy = padT + (H - padT - padB) * f;
+    svg += '<line class="grid-line" x1="' + padL + '" x2="' + (W - padR) + '" y1="' + gy + '" y2="' + gy + '"/>';
+  });
+  svg += '<path class="area" d="M' + pts.join(" L") +
+         " L" + x(days.length - 1) + "," + (H - padB) + " L" + x(0) + "," + (H - padB) + ' Z"/>';
+  svg += '<polyline class="line" points="' + pts.join(" ") + '"/>';
+  days.forEach(function(d, i){
+    var last = i === days.length - 1;
+    svg += '<circle class="' + (last ? "pt-last" : "pt") + '" cx="' + x(i) + '" cy="' + y(d.close) + '" r="' + (last ? 6 : 4.5) + '"/>';
+    svg += '<text class="val" x="' + x(i) + '" y="' + (y(d.close) - 14) + '" text-anchor="middle">' + fmt(d.close) + '</text>';
+    svg += '<text x="' + x(i) + '" y="' + (H - 12) + '" text-anchor="middle">' + shortDate(d) + '</text>';
+  });
+  document.getElementById("spark").innerHTML = svg;
+})();
+
+/* ---- 近日對照表 ---- */
+document.getElementById("historyBody").innerHTML = DAYS.map(function(d, i){
+  var total = instTotal(d);
+  return '<tr' + (i === 0 ? ' class="latest"' : "") + ">" +
+    '<td class="date">' + shortDate(d) + "（" + d.weekday + "）</td>" +
+    "<td>" + fmt(d.close, 2) + "</td>" +
+    '<td class="' + dirClass(d.changePct) + '">' + signed(d.changePct, 2) + "%</td>" +
+    '<td class="hide-s">' + (d.turnover ? fmt(d.turnover) + " 億" : "—") + "</td>" +
+    '<td class="' + dirClass(total) + '">' + signed(total, 2) + " 億</td></tr>";
+}).join("");
+
+/* ---- 美股：四大指數 ---- */
+document.getElementById("usDateHint").textContent =
+  "美東 " + US.date + "（" + US.weekday + "）收盤";
+document.getElementById("usIndices").innerHTML = US.indices.map(function(idx){
+  var chg = (idx.change != null ? signed(idx.change, 2) + " 點　" : "") +
+            signed(idx.pct, 2) + "%";
+  return '<div class="us-index">' +
+    '<div><div class="name">' + idx.name + '</div><div class="code">' + idx.code + '</div></div>' +
+    '<div class="right"><div class="price">' + fmt(idx.close, 2) + '</div>' +
+    '<div class="chg ' + dirClass(idx.pct) + '">' + arrow(idx.pct) + " " + chg + '</div></div></div>';
+}).join("");
+
+/* ---- 美股：個股與類股 ---- */
+document.getElementById("usStocks").innerHTML = US.stocks.map(function(s){
+  var right = s.price != null
+    ? '<div class="price">$' + fmt(s.price, 2) + '</div>' +
+      '<div class="chg ' + dirClass(s.pct) + '">' + arrow(s.pct) + " " + signed(s.pct, 2) + '%</div>'
+    : '<div class="price ' + dirClass(s.pct) + '">' + arrow(s.pct) + " " + signed(s.pct, 2) + '%</div>';
+  return '<div class="stock">' +
+    '<div><div class="name">' + s.name + '</div><div class="code">' + s.code + '</div></div>' +
+    '<div class="right">' + right + '</div></div>';
+}).join("");
+
+/* ---- 法人連續買賣超天數（用 DAYS 現有資料計算） ---- */
+(function(){
+  function streak(get){
+    var dir = get(DAYS[0]) > 0 ? 1 : get(DAYS[0]) < 0 ? -1 : 0, n = 0;
+    if (!dir) return { dir:0, days:0 };
+    for (var i = 0; i < DAYS.length; i++){
+      var v = get(DAYS[i]);
+      if ((dir > 0 && v > 0) || (dir < 0 && v < 0)) n++; else break;
+    }
+    return { dir:dir, days:n, capped:n === DAYS.length };
+  }
+  var items = WHO.map(function(w){
+    return { label:w.label, s:streak(function(d){ return d[w.key]; }) };
+  });
+  items.push({ label:"合計", s:streak(instTotal) });
+  document.getElementById("instStreaks").innerHTML = items.map(function(it){
+    var txt = it.s.dir === 0 ? "持平"
+      : (it.s.capped ? "至少連" : "連") + (it.s.dir > 0 ? "買" : "賣") + " " + it.s.days + " 天";
+    return '<div class="streak"><div class="who">' + it.label + '連續天數</div>' +
+      '<div class="days ' + dirClass(it.s.dir) + '">' + txt + "</div></div>";
+  }).join("");
+})();
+
+/* ---- 台股：融資維持率 ---- */
+(function(){
+  var m = TW_EXTRA.margin;
+  document.getElementById("marginHint").textContent =
+    "上市估算 · " + TW_EXTRA.date + "（" + TW_EXTRA.weekday + "）";
+  document.getElementById("marginRate").textContent = fmt(m.rate, 2) + "%";
+  var diff = m.rate - m.prevRate;
+  document.getElementById("marginChange").textContent =
+    arrow(diff) + " " + signed(diff, 2) + " 個百分點（較前日）";
+  var pct = Math.min(98, Math.max(2, (m.rate - 100) / 100 * 100));
+  document.getElementById("marginDot").style.left = pct + "%";
+  var zone = m.rate < 130 ? 0 : m.rate < 160 ? 1 : 2;
+  document.querySelectorAll("#marginGauge .gauge-seg").forEach(function(el, i){
+    if (i === zone) el.classList.add("on");
+  });
+  document.querySelectorAll("#marginLbls span").forEach(function(el, i){
+    if (i === zone) el.classList.add("on");
+  });
+  document.getElementById("marginGauge").setAttribute("aria-label",
+    "上市融資維持率估算 " + fmt(m.rate, 2) + "%，130% 為追繳線");
+  document.getElementById("marginBalance").textContent = fmt(m.balance, 2) + " 億";
+  document.getElementById("marginBalanceChange").textContent =
+    "較前日 " + signed(m.balanceChange, 2) + " 億";
+  document.getElementById("marginPrev").textContent = fmt(m.prevRate, 2) + "%";
+  document.getElementById("marginDesc").innerHTML =
+    "維持率＝<b>融資買進股票的市值 ÷ 向券商借的錢</b>。數字越低，代表融資戶整體帳面虧損越大；" +
+    "跌破 <b>130%</b> 券商會要求補錢（追繳），沒補足可能被強制賣出（斷頭）。" +
+    fmt(m.rate, 2) + "% 還在追繳線之上" +
+    (diff < 0 ? "，但比前一天低，緩衝變薄了一點。" : "。");
+  document.getElementById("marginSrc").textContent =
+    "資料來源：臺灣證券交易所融資融券餘額，上市維持率為估算值，" +
+    TW_EXTRA.date + "（" + TW_EXTRA.weekday + "）。";
+})();
+
+/* ---- 台股：ETF 折溢價 ---- */
+(function(){
+  document.getElementById("etfHint").textContent =
+    TW_EXTRA.date + "（" + TW_EXTRA.weekday + "）收盤";
+  document.getElementById("etfList").innerHTML = TW_EXTRA.etfs.map(function(e){
+    var kind = e.premium > 0 ? "溢價" : e.premium < 0 ? "折價" : "平價";
+    return '<div class="stock">' +
+      '<div><div class="name">' + e.name + '</div><div class="code">' + e.code + '</div></div>' +
+      '<div class="right"><div class="price ' + dirClass(e.premium) + '">' + kind + " " +
+      signed(e.premium, 2) + '%</div>' +
+      '<div class="etf-sub">市價 ' + fmt(e.price, 2) + "／淨值 " + fmt(e.nav, 2) + "</div></div></div>";
+  }).join("");
+  document.getElementById("etfSrc").textContent =
+    "資料來源：證交所收盤價與各投信公布淨值，" +
+    TW_EXTRA.date + "（" + TW_EXTRA.weekday + "）。";
+})();
+
+/* ---- 美股：市場情緒與風險 ---- */
+(function(){
+  var r = US.risk;
+  document.getElementById("riskDateHint").textContent =
+    "美東 " + US.date + "（" + US.weekday + "）收盤";
+
+  /* CNN 恐懼貪婪指數 */
+  document.getElementById("cnnScore").textContent = r.cnn.score;
+  document.getElementById("cnnLabel").textContent = r.cnn.label;
+  document.getElementById("cnnDot").style.left =
+    Math.min(98, Math.max(2, r.cnn.score)) + "%";
+  var cnnZone = r.cnn.score < 25 ? 0 : r.cnn.score < 50 ? 1 : r.cnn.score < 75 ? 2 : 3;
+  document.querySelectorAll("#cnnGauge .gauge-seg").forEach(function(el, i){
+    if (i === cnnZone) el.classList.add("on");
+  });
+  document.querySelectorAll("#cnnLbls span").forEach(function(el, i){
+    if (i === cnnZone) el.classList.add("on");
+  });
+  document.getElementById("cnnGauge").setAttribute("aria-label",
+    "CNN 恐懼貪婪指數 " + r.cnn.score + " 分，" + r.cnn.label + "，滿分 100");
+  document.getElementById("cnnDesc").innerHTML =
+    "分數<b>越低代表市場越恐懼，越高越貪婪</b>，50 附近是中立。" +
+    r.cnn.score + " 分落在<b>" + r.cnn.label + "</b>區，代表情緒偏保守，還沒回到中立。";
+
+  /* VIX */
+  document.getElementById("vixValue").textContent = fmt(r.vix.value, 2);
+  var vixChg = document.getElementById("vixChange");
+  vixChg.className = "pill " + dirClass(r.vix.pct);
+  vixChg.textContent = arrow(r.vix.pct) + " " + signed(r.vix.change, 2) +
+    " 點（" + signed(r.vix.pct, 2) + "%）";
+  document.getElementById("vixDot").style.left =
+    Math.min(98, Math.max(2, r.vix.value / 40 * 100)) + "%";
+  var vixZone = r.vix.value < 15 ? 0 : r.vix.value < 20 ? 1 : r.vix.value < 30 ? 2 : 3;
+  var vixZoneName = ["平靜", "正常", "緊張", "恐慌"][vixZone];
+  document.querySelectorAll("#vixGauge .gauge-seg").forEach(function(el, i){
+    if (i === vixZone) el.classList.add("on");
+  });
+  document.querySelectorAll("#vixLbls span").forEach(function(el, i){
+    if (i === vixZone) el.classList.add("on");
+  });
+  document.getElementById("vixGauge").setAttribute("aria-label",
+    "VIX 波動率指數 " + fmt(r.vix.value, 2) + "，" + vixZoneName + "區間");
+  document.getElementById("vixDesc").innerHTML =
+    "VIX 看的是市場預期未來 30 天的波動大小，<b>數字越高、預期波動越大</b>。" +
+    fmt(r.vix.value, 2) + " 落在<b>" + vixZoneName + "</b>區間" +
+    (r.vix.pct < 0 ? "，今天明顯下滑，代表緊張感降溫。" : "。");
+})();
+
+/* ---- 台股 / 美股切換 ---- */
+var tabTw = document.getElementById("tab-tw");
+var tabUs = document.getElementById("tab-us");
+function selectMarket(market){
+  var isUs = market === "us";
+  tabTw.setAttribute("aria-selected", isUs ? "false" : "true");
+  tabUs.setAttribute("aria-selected", isUs ? "true" : "false");
+  document.getElementById("panel-tw").hidden = isUs;
+  document.getElementById("panel-us").hidden = !isUs;
+  setMarketMeta(market);
+}
+tabTw.addEventListener("click", function(){ selectMarket("tw"); });
+tabUs.addEventListener("click", function(){ selectMarket("us"); });
+</script>
+</body>
+</html>
