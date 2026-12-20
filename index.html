@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-Hant">
-<head>
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta charset="utf-8" />
+<head><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
+<meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
@@ -223,6 +223,8 @@
   .gauge-scale span{position:absolute;transform:translateX(-50%);white-space:nowrap}
   .gauge-scale span:first-child{transform:none}
   .gauge-scale span:last-child{transform:translateX(-100%)}
+  /* 120% 追繳線緊鄰左端 100%，不置中、改靠刻度右側排，避免兩標籤擠在一起 */
+  .gauge-scale span.callout{transform:translateX(-10%)}
   .risk-desc{font-size:14px;color:var(--muted);line-height:1.75;margin:14px 0 0}
   .risk-desc b{color:var(--ink)}
   .pill.flat{background:rgba(232,200,122,.12);color:var(--gold)}
@@ -334,7 +336,7 @@
           <span style="width:40%">緩衝偏薄</span>
           <span style="width:40%">緩衝較厚</span>
         </div>
-        <div class="gauge-scale"><span style="left:0">100%</span><span style="left:20%">120% 追繳線</span><span style="left:60%">160%</span><span style="left:100%">200%</span></div>
+        <div class="gauge-scale"><span style="left:0">100%</span><span class="callout" style="left:20%">120% 追繳線</span><span style="left:60%">160%</span><span style="left:100%">200%</span></div>
       </div>
       <div class="stat-row">
         <div class="stat">
