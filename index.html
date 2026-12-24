@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-Hant">
-<head><!--radar-version:1798012922--><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
+<head><!--radar-version:1798072476--><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
@@ -334,7 +334,7 @@
 
   <!-- 重要數據與休市倒數（台美股共用） -->
   <section class="card events-card" aria-label="重要數據與休市倒數">
-    <div class="card-head"><h2>重要數據與休市倒數</h2><span class="hint">聖誕週 · 台北時間</span></div>
+    <div class="card-head"><h2>重要數據與休市倒數</h2><span class="hint">台北時間</span></div>
     <div class="events" id="events"></div>
   </section>
 
@@ -616,22 +616,22 @@ var PREV_DAY = { date:"2026/12/14", foreign:249.07, trust:-30.66, dealer:1.55 };
 /* 美股每日更新區：改成最新一個美東交易日收盤即可。
    change（點數）或 price（美元）沒有就不要填，頁面只顯示漲跌幅。 */
 var US = {
-  date:"2026/12/22", weekday:"二",
+  date:"2026/12/23", weekday:"三",
   indices:[
-    { name:"道瓊工業",   code:"DJI",  close:49781.23, change:-18.60,  pct:-0.04 },
-    { name:"S&P 500",    code:"SPX",  close:7318.07,  change:-31.09,  pct:-0.42 },
-    { name:"那斯達克",   code:"IXIC", close:24745.98, change:-271.30, pct:-1.08 },
-    { name:"費城半導體", code:"SOX",  close:9662.64,  change:-462.98, pct:-4.57 }
+    { name:"道瓊工業",   code:"DJI",  close:50106.46, change:325.23, pct:0.65 },
+    { name:"S&P 500",    code:"SPX",  close:7378.44,  change:60.37,  pct:0.82 },
+    { name:"那斯達克",   code:"IXIC", close:25028.96, change:282.98, pct:1.14 },
+    { name:"費城半導體", code:"SOX",  close:9831.27,  change:168.63, pct:1.75 }
   ],
   stocks:[
-    { name:"輝達",       code:"NVDA", price:134.93, pct:-4.60 },
-    { name:"台積電 ADR", code:"TSM",  price:347.09, pct:-3.06 },
-    { name:"美光",       code:"MU",   price:773.92, pct:-3.26 }
+    { name:"輝達",       code:"NVDA", price:140.81, pct:4.36 },
+    { name:"台積電 ADR", code:"TSM",  price:349.85, pct:0.80 },
+    { name:"美光",       code:"MU",   price:771.03, pct:-0.37 }
   ],
   /* 盤前期貨快照：asOf 寫台北時間；沒有查證到的數字就把 pct 留 null，頁面顯示「待更新」，
      不要用舊數字冒充當下。change 為漲跌點數，沒有就不要填。 */
   futures:{
-    asOf:"2026/12/23（台北時間）",
+    asOf:"2026/12/24（台北時間）",
     source:"待更新",
     items:[
       { name:"道瓊期貨",       code:"YM", pct:null },
@@ -640,8 +640,8 @@ var US = {
   },
   /* 市場情緒與風險：CNN 恐懼貪婪指數（0–100）與 VIX 收盤，跟美股同一天更新 */
   risk:{
-    cnn:{ score:44, label:"恐懼" },
-    vix:{ value:17.35, change:0.35, pct:2.06 }
+    cnn:{ score:49, label:"中性" },
+    vix:{ value:15.68, change:-1.67, pct:-9.63 }
   }
 };
 
@@ -674,11 +674,14 @@ var TW_EXTRA = {
 /* 重要數據與休市倒數：at 用台北時間（+08:00），倒數由瀏覽器即時計算；
    每週更新成下一批事件即可。done 為時間過了之後顯示的字。 */
 var EVENTS = [
-  { when:"12/23（三）21:30", what:"美國 PCE 物價指數公布（11 月）", at:"2026-12-23T21:30:00+08:00", done:"已公布" },
-  { when:"12/23（三）21:30", what:"美國第三季 GDP 終值公布", at:"2026-12-23T21:30:00+08:00", done:"已公布" },
   { when:"12/25（五）02:00", what:"美股提早收盤（美東 12/24 13:00）", at:"2026-12-25T02:00:00+08:00", done:"已收盤" },
   { when:"12/25（五）",       what:"台股休市（行憲紀念日）", at:"2026-12-25T00:00:00+08:00", done:"休市中" },
-  { when:"12/25（五）",       what:"美股休市（聖誕節）", at:"2026-12-25T00:00:00+08:00", done:"休市中" }
+  { when:"12/25（五）",       what:"美股休市（聖誕節）", at:"2026-12-25T00:00:00+08:00", done:"休市中" },
+  { when:"1/1（五）",         what:"台美股休市（元旦）", at:"2027-01-01T00:00:00+08:00", done:"休市中" },
+  { when:"1/8（五）21:30",    what:"美國非農就業公布（12 月）", at:"2027-01-08T21:30:00+08:00", done:"已公布" },
+  { when:"1/13（三）21:30",   what:"美國 CPI 公布（12 月）", at:"2027-01-13T21:30:00+08:00", done:"已公布" },
+  { when:"1/28（四）03:00",   what:"聯準會利率決議", at:"2027-01-28T03:00:00+08:00", done:"已公布" },
+  { when:"1/28（四）21:30",   what:"美國 PCE 公布（12 月）", at:"2027-01-28T21:30:00+08:00", done:"已公布" }
 ];
 /* ============================================================ */
 
@@ -1077,7 +1080,12 @@ document.getElementById("usStocks").innerHTML = US.stocks.map(function(s){
     "CNN 恐懼貪婪指數 " + r.cnn.score + " 分，" + r.cnn.label + "，滿分 100");
   document.getElementById("cnnDesc").innerHTML =
     "分數<b>越低代表市場越恐懼，越高越貪婪</b>，50 附近是中立。" +
-    r.cnn.score + " 分落在<b>" + r.cnn.label + "</b>區，代表情緒偏保守，還沒回到中立。";
+    r.cnn.score + " 分落在<b>" + r.cnn.label + "</b>區，" +
+    (r.cnn.score >= 45 && r.cnn.score <= 55
+      ? "情緒接近中立，沒有明顯偏向恐懼或貪婪。"
+      : r.cnn.score < 50
+        ? "代表情緒偏保守，還沒回到中立。"
+        : "代表情緒偏積極，已經越過中立線。");
 
   /* VIX */
   document.getElementById("vixValue").textContent = fmt(r.vix.value, 2);
