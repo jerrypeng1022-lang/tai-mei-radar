@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-Hant">
-<head><!--radar-version:1798072476--><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
+<head><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><!--radar-version:1798095111-->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
@@ -242,8 +242,34 @@
   .etf-note{font-size:12.5px;color:var(--faint);line-height:1.65;margin:0;padding:10px 2px 2px}
   .src-note{font-size:12px;color:var(--faint);margin:14px 2px 0;line-height:1.6}
 
-  /* ---------- 重要數據倒數 ---------- */
+  /* ---------- 重要數據倒數（預設收合，點開看全部） ---------- */
   .events-card{margin-bottom:16px}
+  .events-card .card-head{margin-bottom:0}
+  .events-card .card-head h2::before{content:none}
+  .events-h{flex:1;min-width:0}
+  .events-title::before{content:"▍";color:var(--gold);margin-right:2px}
+  .events-toggle{
+    appearance:none;width:100%;border:none;background:transparent;cursor:pointer;
+    font:inherit;color:inherit;text-align:left;padding:2px 0;min-height:44px;
+  }
+  .events-toggle:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:8px}
+  .events-toggle-main{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .events-chevron{
+    flex:none;width:30px;height:30px;border:1px solid var(--line);border-radius:50%;
+    display:grid;place-items:center;color:var(--gold);
+    background:rgba(232,200,122,.07);
+    transition:transform .25s ease;
+  }
+  .events-chevron svg{display:block}
+  .events-toggle[aria-expanded="true"] .events-chevron{transform:rotate(180deg)}
+  .events-summary{
+    display:block;margin-top:7px;font-size:13.5px;font-weight:500;
+    letter-spacing:0;color:var(--muted);line-height:1.6;
+  }
+  .events-summary b{color:var(--ink);font-weight:700}
+  .events-summary .cd-num{color:var(--gold);font-weight:900;white-space:nowrap}
+  .events-summary .more{color:var(--faint);white-space:nowrap}
+  #eventsBody{margin-top:18px}
   .events{display:grid;gap:12px}
   @media(min-width:760px){.events{grid-template-columns:repeat(2,1fr)}}
   @media(min-width:1020px){.events{grid-template-columns:repeat(4,1fr)}}
@@ -309,7 +335,7 @@
   .future .pts{font-size:14px;color:var(--muted);font-weight:700;margin-top:2px}
 
   footer{margin-top:30px;color:var(--faint);font-size:12.5px;line-height:1.75;text-align:center}
-  @media(prefers-reduced-motion:reduce){.bar{transition:none}html{scroll-behavior:auto}}
+  @media(prefers-reduced-motion:reduce){.bar,.events-chevron{transition:none}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
@@ -332,10 +358,25 @@
     <button type="button" class="tab" id="tab-us" role="tab" aria-selected="false" aria-controls="panel-us">美股</button>
   </div>
 
-  <!-- 重要數據與休市倒數（台美股共用） -->
+  <!-- 重要數據與休市倒數（台美股共用，預設收合，只露最近一筆摘要） -->
   <section class="card events-card" aria-label="重要數據與休市倒數">
-    <div class="card-head"><h2>重要數據與休市倒數</h2><span class="hint">台北時間</span></div>
-    <div class="events" id="events"></div>
+    <div class="card-head">
+      <h2 class="events-h">
+        <button type="button" class="events-toggle" id="eventsToggle"
+                aria-expanded="false" aria-controls="eventsBody">
+          <span class="events-toggle-main">
+            <span class="events-title">重要數據與休市倒數</span>
+            <span class="events-chevron" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 9 7 7 7-7"/></svg>
+            </span>
+          </span>
+          <span class="events-summary" id="eventsSummary">載入中…</span>
+        </button>
+      </h2>
+    </div>
+    <div id="eventsBody" hidden>
+      <div class="events" id="events"></div>
+    </div>
   </section>
 
   <div class="grid" id="panel-tw" role="tabpanel" aria-labelledby="tab-tw">
@@ -1131,25 +1172,47 @@ document.getElementById("usStocks").innerHTML = US.stocks.map(function(s){
     "），盤中會一直變動，看方向就好；美股開盤後以現貨指數為準。紅色為上漲、綠色為下跌。";
 })();
 
-/* ---- 重要數據與休市倒數 ---- */
+/* ---- 重要數據與休市倒數（預設收合，摘要露最近一筆） ---- */
 (function(){
   var el = document.getElementById("events");
+  var summaryEl = document.getElementById("eventsSummary");
+  var toggle = document.getElementById("eventsToggle");
+  var body = document.getElementById("eventsBody");
+  function countdownText(ms){
+    var mins = Math.floor(ms / 60000);
+    var d = Math.floor(mins / 1440), h = Math.floor(mins % 1440 / 60), mi = mins % 60;
+    return (d > 0 ? d + " 天 " : "") + h + " 小時 " + mi + " 分";
+  }
   function render(){
     var now = Date.now();
     el.innerHTML = EVENTS.map(function(ev){
       var ms = new Date(ev.at).getTime() - now;
-      var cd;
-      if (ms <= 0) cd = "<b>" + ev.done + "</b>";
-      else {
-        var mins = Math.floor(ms / 60000);
-        var d = Math.floor(mins / 1440), h = Math.floor(mins % 1440 / 60), mi = mins % 60;
-        cd = "還有 <b>" + (d > 0 ? d + " 天 " : "") + h + " 小時 " + mi + " 分</b>";
-      }
+      var cd = ms <= 0 ? "<b>" + ev.done + "</b>"
+        : "還有 <b>" + countdownText(ms) + "</b>";
       return '<div class="event"><div class="when">' + ev.when + "</div>" +
         '<div class="what">' + ev.what + "</div>" +
         '<div class="cd">' + cd + "</div></div>";
     }).join("");
+    /* 摘要：時間上最近的下一筆（不依賴 EVENTS 排序） */
+    var next = null, nextMs = Infinity;
+    EVENTS.forEach(function(ev){
+      var ms = new Date(ev.at).getTime() - now;
+      if (ms > 0 && ms < nextMs){ next = ev; nextMs = ms; }
+    });
+    var expanded = toggle.getAttribute("aria-expanded") === "true";
+    var more = expanded ? "" :
+      ' <span class="more">· 點開看全部 ' + EVENTS.length + " 筆</span>";
+    summaryEl.innerHTML = next
+      ? "下一筆 <b>" + next.when + " " + next.what + "</b>（台北時間），還有 " +
+        '<span class="cd-num">' + countdownText(nextMs) + "</span>" + more
+      : "目前列出的事件都已結束，等待下一次更新。" + more;
   }
+  toggle.addEventListener("click", function(){
+    var expanded = toggle.getAttribute("aria-expanded") === "true";
+    toggle.setAttribute("aria-expanded", expanded ? "false" : "true");
+    body.hidden = expanded;
+    render();
+  });
   render();
   setInterval(render, 60000);
 })();
