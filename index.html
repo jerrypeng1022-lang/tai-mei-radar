@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-Hant">
-<head><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><!--radar-version:1798590801-->
+<head><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><!--radar-version:1798617773-->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
@@ -601,6 +601,17 @@
    金額單位：億元；法人正數＝買超、負數＝賣超。
    ============================================================ */
 var DAYS = [
+  { date:"2026/12/30", weekday:"三", close:39075.91, change:301.47, changePct:0.78,
+    open:38718.55, high:39122.56, low:38373.31, turnover:4584.10,
+    otc:299.96, otcPct:-0.26,
+    foreign:-164.41, trust:14.92, dealer:64.05,
+    stocks:[
+      { name:"台積電",     code:"2330", price:2175,  pct:1.64 },
+      { name:"鴻海",       code:"2317", price:225.5, pct:-1.53 },
+      { name:"聯發科",     code:"2454", price:3720,  pct:1.22 },
+      { name:"台達電",     code:"2308", price:1090,  pct:-0.91 },
+      { name:"日月光投控", code:"3711", price:514,   pct:-1.15 }
+    ]},
   { date:"2026/12/29", weekday:"二", close:38774.44, change:904.10, changePct:2.39,
     open:38230.33, high:38928.34, low:38116.57, turnover:5271.72,
     otc:300.75, otcPct:4.11,
@@ -666,20 +677,12 @@ var DAYS = [
       { name:"聯發科",     code:"2454", price:3830, pct:5.51 },
       { name:"台達電",     code:"2308", price:1110, pct:5.71 },
       { name:"日月光投控", code:"3711", price:548,  pct:4.18 }
-    ]},
-  { date:"2026/12/18", weekday:"五", close:38437.38, change:170.15,  changePct:0.44,
-    open:39030.44, high:39409.04, low:38131.29, turnover:10211.88,
-    otc:300.16, otcPct:-1.14,
-    foreign:207.71, trust:-20.51, dealer:17.81,
-    stocks:[
-      { name:"台積電", code:"2330", price:2125,  pct:1.67 },
-      { name:"鴻海",   code:"2317", price:222.5, pct:3.01 }
     ]}
 ];
 /* DAYS 只保留最近 7 個交易日；PREV_DAY 是被移出的前一個交易日，
    只用來判斷法人連續買賣超是否在第 8 天中斷，不顯示在圖表與表格。
    每日更新時，把從 DAYS 移出的最舊一天改填到這裡。 */
-var PREV_DAY = { date:"2026/12/17", foreign:-96.22, trust:168.78, dealer:56.94 };
+var PREV_DAY = { date:"2026/12/18", foreign:207.71, trust:-20.51, dealer:17.81 };
 
 /* 美股每日更新區：改成最新一個美東交易日收盤即可。
    change（點數）或 price（美元）沒有就不要填，頁面只顯示漲跌幅。 */
@@ -723,18 +726,18 @@ var US = {
    正數＝溢價、負數＝折價。 */
 var TW_EXTRA = {
   margin:{
-    incl:{ date:"2026/12/28", weekday:"一", rate:152.86, prevRate:154.46, balance:4177.34, balanceChange:-26.62 },
+    incl:{ date:"2026/12/29", weekday:"二", rate:159.03, prevRate:152.86, balance:4185.23, balanceChange:7.89 },
     excl:{ date:"2026/12/18", weekday:"五", rate:146.88, prevRate:147.91, balance:3915.54, balanceChange:-15.87 },
     history:[
       { date:"2026/12/17", incl:160.62, excl:147.91 },
       { date:"2026/12/18", incl:158.77, excl:146.88 }
     ]
   },
-  etfDate:"2026/12/28", etfWeekday:"一",
+  etfDate:"2026/12/30", etfWeekday:"三",
   etfs:[
-    { name:"元大台灣50",     code:"0050",   price:88.85,  nav:88.81,  premium:0.05 },
-    { name:"國泰永續高股息", code:"00878",  price:27.62,  nav:27.60,  premium:0.07 },
-    { name:"富邦台50",       code:"006208", price:199.90, nav:199.80, premium:0.05,
+    { name:"元大台灣50",     code:"0050",   price:91.50,  nav:91.66,  premium:-0.17 },
+    { name:"國泰永續高股息", code:"00878",  price:28.42,  nav:28.34,  premium:0.28 },
+    { name:"富邦台50",       code:"006208", price:205.90, nav:206.20, premium:-0.15,
       note:"006208 分割案 12/18 通過，預計 1 拆 6（正式比例待 12/31 富邦公告）；2027/2/17–2/22 暫停交易，2/23 恢復。分割不改變持有總價值。" }
   ]
 };
