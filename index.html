@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-Hant">
-<head><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><!--radar-version:1798716951-->
+<head><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><!--radar-version:1798763575-->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
@@ -687,23 +687,23 @@ var PREV_DAY = { date:"2026/12/21", foreign:472.15, trust:32.91, dealer:97.82 };
 /* 美股每日更新區：改成最新一個美東交易日收盤即可。
    change（點數）或 price（美元）沒有就不要填，頁面只顯示漲跌幅。 */
 var US = {
-  date:"2026/12/30", weekday:"三",
+  date:"2026/12/31", weekday:"四",
   indices:[
-    { name:"道瓊工業",   code:"DJI",  close:49962.51, change:-493.43, pct:-0.98 },
-    { name:"S&P 500",    code:"SPX",  close:7331.44,  change:-61.96,  pct:-0.84 },
-    { name:"那斯達克",   code:"IXIC", close:24729.82, change:-206.51, pct:-0.83 },
-    { name:"費城半導體", code:"SOX",  close:9491.35,  change:-143.45, pct:-1.49 }
+    { name:"道瓊工業",   code:"DJI",  close:49520.78, change:-441.73, pct:-0.88 },
+    { name:"S&P 500",    code:"SPX",  close:7265.61,  change:-65.83,  pct:-0.90 },
+    { name:"那斯達克",   code:"IXIC", close:24493.17, change:-236.65, pct:-0.96 },
+    { name:"費城半導體", code:"SOX",  close:9339.92,  change:-151.43, pct:-1.60 }
   ],
   stocks:[
-    { name:"輝達",       code:"NVDA", price:136.67, pct:-2.46 },
-    { name:"台積電 ADR", code:"TSM",  price:341.38, pct:-0.35 },
-    { name:"美光",       code:"MU",   price:698.22, pct:-1.98 }
+    { name:"輝達",       code:"NVDA", price:134.85, pct:-1.33 },
+    { name:"台積電 ADR", code:"TSM",  price:339.09, pct:-0.67 },
+    { name:"美光",       code:"MU",   price:680.03, pct:-2.61 }
   ],
   /* 盤前期貨快照：asOf 寫台北時間；沒有查證到的數字就把 pct 留 null，頁面顯示「待更新」，
      不要用舊數字冒充當下。change 為漲跌點數，沒有就不要填。 */
   futures:{
-    asOf:"2026/12/31（台北時間）",
-    source:"待更新（查無可查證快照）",
+    asOf:"2027/01/01（台北時間）",
+    source:"待更新（元旦休市）",
     items:[
       { name:"道瓊期貨",       code:"YM", pct:null },
       { name:"那斯達克100期貨", code:"NQ", pct:null }
@@ -711,8 +711,8 @@ var US = {
   },
   /* 市場情緒與風險：CNN 恐懼貪婪指數（0–100）與 VIX 收盤，跟美股同一天更新 */
   risk:{
-    cnn:{ score:44, label:"恐懼" },
-    vix:{ value:16.82, change:1.27, pct:8.17 }
+    cnn:{ score:41, label:"恐懼" },
+    vix:{ value:17.69, change:0.87, pct:5.17 }
   }
 };
 
